@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Korean Beauty — Корейская косметика</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <a href="index.html" class="logo">Korean <span>Beauty</span></a>
+
+        <nav>
+            <ul class="nav">
+                <li><a href="index.html">Каталог</a></li>
+                <li><a href="#about">О нас</a></li>
+            </ul>
+        </nav>
+
+        <div class="header-right">
+            <button class="header-icon-btn" onclick="goToAccount()" title="Личный кабинет">
+                👤
+            </button>
+            <button class="header-icon-btn" onclick="window.location.href='cart.html'" title="Корзина">
+                🛒
+                <span class="cart-badge" id="cartBadge" style="display:none">0</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+
+<section class="hero">
+    <h1>Korean Beauty</h1>
+    <p>Лучшая косметика из Кореи с быстрой доставкой. Натуральные ингредиенты, проверенные формулы.</p>
+    <a href="#catalog" class="btn-primary">Смотреть каталог</a>
+</section>
+
+<main class="main-content" id="catalog">
+
+    <div class="filters-section">
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Поиск по названию или бренду...">
+            <button onclick="doSearch()">🔍</button>
+        </div>
+
+        <div class="brands-filter" id="brandsFilter">
+            <button class="brand-btn active" data-brand="" onclick="filterByBrand(this, '')">Все бренды</button>
+        </div>
+    </div>
+
+    <!-- заголовок секции -->
+    <div class="section-header">
+        <h2 class="section-title">Все товары</h2>
+        <span class="products-count" id="productsCount"></span>
+    </div>
+
+    <div class="products-grid" id="productsGrid">
+        <div class="empty-state" style="grid-column: 1/-1">
+            <div class="icon">⏳</div>
+            <p>Загружаем товары...</p>
+        </div>
+    </div>
+
+</main>
+
+<footer class="footer" id="about">
+    <div class="footer-inner">
+        <div>
+            <div class="footer-logo">Korean <span>Beauty</span></div>
+            <p class="footer-desc">Мы привозим лучшую корейскую косметику прямо к вам. Только проверенные бренды, оригинальные товары и честные цены.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Каталог</h4>
+            <ul>
+                <li><a href="#">Уход за лицом</a></li>
+                <li><a href="#">Маски</a></li>
+                <li><a href="#">Сыворотки</a></li>
+                <li><a href="#">Тоники</a></li>
+                <li><a href="#">Кремы</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Покупателям</h4>
+            <ul>
+                <li><a href="account.html">Личный кабинет</a></li>
+                <li><a href="cart.html">Корзина</a></li>
+                <li><a href="#">Доставка</a></li>
+                <li><a href="#">Контакты</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2024 Korean Beauty. Учебный проект.</p>
+    </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/main.js"></script>
+</body>
+</html>
