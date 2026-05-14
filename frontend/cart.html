@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Корзина — Korean Beauty</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/cart.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <a href="index.html" class="logo">Korean <span>Beauty</span></a>
+        <nav>
+            <ul class="nav">
+                <li><a href="index.html">Каталог</a></li>
+            </ul>
+        </nav>
+        <div class="header-right">
+            <button class="header-icon-btn" onclick="goToAccount()">👤</button>
+            <button class="header-icon-btn" onclick="window.location.href='cart.html'">🛒</button>
+        </div>
+    </div>
+</header>
+
+<div class="cart-page">
+    <h1 class="page-title">Корзина</h1>
+    <div id="cartContent">
+        <p style="text-align:center;padding:60px;color:#999">Загружаем корзину...</p>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:3000/api';
+
+function goToAccount() {
+    const user = localStorage.getItem('user');
+    if (user) {
+        window.location.href = 'account.html';
+    } else {
+        window.location.href = 'login.html';
+    }
+}
+
+function showToast(msg, isError) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className = 'toast show' + (isError ? ' error' : '');
+    setTimeout(() => { toast.className = 'toast'; }, 3000);
+}
+
+function calcTotal(items) {
+    return items.reduce((sum, item) => sum + (parseFloat(item.price) * item.quantity), 0);
+}
+
+function renderCart(items) {
+    const container = document.getElementById('cartContent');
+
+    if (items.length === 0) {
+        container.innerHTML = `
+            <div class="cart-empty">
+                <div class="icon">🛒</div>
+                <h3>Корзина пуста</h3>
+                <p>Добавьте товары из каталога</p>
+                <a href="index.html" class="btn-go-shop">Перейти в каталог</a>
+            </div>
+        `;
+        return;
+    }
+
+    const total = calcTotal(items);
+    const totalStr = total.toLocaleString('ru-RU');
+    const count = items.reduce((sum, item) => sum + item.quantity, 0);
+
+    let itemsHtml = items.map(item => {
+        const imgHtml = item.image_url
+            ? `<img class="cart-item-img" src="${item.image_url.startsWith('/uploads') ? 'http://localhost:3000' + item.image_url : item.image_url}" alt="${item.name}">`
+            : `<div class="cart-item-img-placeholder">🌸</div>`;
+
+        const price = parseFloat(item.price).toLocaleString('ru-RU');
+
+        return `
+            <div class="cart-item" id="item-${item.id}">
+                ${imgHtml}
+                <div class="cart-item-info">
+                    <div class="cart-item-brand">${item.brand_name || ''}</div>
+                    <div class="cart-item-name">
+                        <a href="product.html?id=${item.product_id}">${item.name}</a>
+                    </div>
+                    <div class="cart-item-price">${price} ₽</div>
+                </div>
+                <div class="cart-item-controls">
+                    <div class="qty-control">
+                        <button onclick="changeQuantity(${item.id}, ${item.quantity - 1})">−</button>
+                        <span>${item.quantity}</span>
+                        <button onclick="changeQuantity(${item.id}, ${item.quantity + 1})">+</button>
+                    </div>
+                    <button class="cart-item-remove" onclick="removeItem(${item.id})" title="Удалить">✕</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    container.innerHTML = `
+        <div class="cart-layout">
+            <div>
+                <div class="cart-items">
+                    ${itemsHtml}
+                </div>
+            </div>
+            <div class="cart-summary">
+                <div class="summary-title">Итого</div>
+                <div class="summary-row">
+                    <span>Товаров</span>
+                    <span>${count} шт.</span>
+                </div>
+                <div class="summary-row">
+                    <span>Доставка</span>
+                    <span>Бесплатно</span>
+                </div>
+                <div class="summary-total">
+                    <span>Сумма</span>
+                    <span>${totalStr} ₽</span>
+                </div>
+                <button class="btn-checkout" onclick="checkout()">Оформить заказ</button>
+                <button class="btn-clear-cart" onclick="clearCart()">Очистить корзину</button>
+            </div>
+        </div>
+    `;
+}
+
+async function loadCart() {
+    const user = localStorage.getItem('user');
+    const container = document.getElementById('cartContent');
+
+    if (!user) {
+        container.innerHTML = `
+            <div class="not-logged">
+                <p>Войдите в аккаунт чтобы увидеть корзину</p>
+                <a href="login.html" class="btn-login">Войти</a>
+            </div>
+        `;
+        return;
+    }
+
+    try {
+        const response = await fetch(API + '/basket', { credentials: 'include' });
+        const data = await response.json();
+
+        if (!response.ok) {
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        renderCart(data);
+    } catch (err) {
+        container.innerHTML = '<p style="text-align:center;padding:60px;color:#999">Не удалось загрузить корзину</p>';
+    }
+}
+
+async function changeQuantity(basketId, newQty) {
+    if (newQty < 1) {
+        removeItem(basketId);
+        return;
+    }
+
+    try {
+        await fetch(API + '/basket/update', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ basket_id: basketId, quantity: newQty })
+        });
+        loadCart();
+    } catch (err) {
+        showToast('Ошибка при обновлении', true);
+    }
+}
+
+async function removeItem(basketId) {
+    try {
+        await fetch(API + '/basket/remove/' + basketId, {
+            method: 'DELETE',
+            credentials: 'include'
+        });
+        loadCart();
+        showToast('Товар удалён из корзины');
+    } catch (err) {
+        showToast('Ошибка при удалении', true);
+    }
+}
+
+async function clearCart() {
+    if (!confirm('Очистить всю корзину?')) return;
+
+    try {
+        await fetch(API + '/basket/clear', {
+            method: 'DELETE',
+            credentials: 'include'
+        });
+        loadCart();
+        showToast('Корзина очищена');
+    } catch (err) {
+        showToast('Ошибка', true);
+    }
+}
+
+function checkout() {
+    alert('Функция оформления заказа будет добавлена позже. Это учебный проект 😊');
+}
+
+loadCart();
+</script>
+
+</body>
+</html>
