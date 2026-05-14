@@ -1,0 +1,241 @@
+
+.account-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 24px;
+}
+
+.account-layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 32px;
+    align-items: start;
+}
+
+.account-sidebar {
+    background: white;
+    border: 1px solid #e8e0d8;
+}
+
+.account-user-info {
+    padding: 24px;
+    border-bottom: 1px solid #e8e0d8;
+    text-align: center;
+}
+
+.account-avatar {
+    width: 64px;
+    height: 64px;
+    background-color: #f5ede6;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: #b8967e;
+    margin: 0 auto 12px;
+}
+
+.account-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: #2c2c2c;
+    margin-bottom: 4px;
+}
+
+.account-email {
+    font-size: 12px;
+    color: #6b6b6b;
+}
+
+.sidebar-nav {
+    list-style: none;
+}
+
+.sidebar-nav li a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    font-size: 14px;
+    color: #4a4a4a;
+    border-bottom: 1px solid #f5f0eb;
+    transition: all 0.15s;
+}
+
+.sidebar-nav li a:hover {
+    background-color: #faf8f5;
+    color: #b8967e;
+    padding-left: 24px;
+}
+
+.sidebar-nav li a.active {
+    background-color: #f5ede6;
+    color: #b8967e;
+    border-left: 3px solid #b8967e;
+}
+
+.sidebar-nav li:last-child a {
+    border-bottom: none;
+    color: #c0392b;
+}
+
+.sidebar-nav li:last-child a:hover {
+    background-color: #fdf0ee;
+    color: #c0392b;
+}
+
+.sidebar-icon {
+    font-size: 16px;
+    width: 20px;
+    text-align: center;
+}
+
+
+.account-content {
+    background: white;
+    border: 1px solid #e8e0d8;
+    padding: 32px;
+}
+
+.content-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: #2c2c2c;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e8e0d8;
+}
+
+
+.profile-form {
+    max-width: 420px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #6b6b6b;
+    margin-bottom: 8px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #e8e0d8;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    color: #2c2c2c;
+    background: white;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.form-group input:focus {
+    border-color: #b8967e;
+}
+
+.form-group input[readonly] {
+    background-color: #faf8f5;
+    color: #6b6b6b;
+}
+
+.btn-save {
+    padding: 12px 28px;
+    background-color: #b8967e;
+    border: none;
+    color: white;
+    font-size: 13px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    transition: background-color 0.2s;
+}
+
+.btn-save:hover {
+    background-color: #9e7d67;
+}
+
+.account-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.stat-card {
+    padding: 20px;
+    background-color: #faf8f5;
+    border: 1px solid #e8e0d8;
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 28px;
+    font-weight: 600;
+    color: #b8967e;
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: #6b6b6b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+
+.welcome-section {
+    padding: 24px;
+    background-color: linear-gradient(135deg, #f5ede6, #ede3d9);
+    background: #f5ede6;
+    border: 1px solid #e8e0d8;
+    margin-bottom: 24px;
+}
+
+.welcome-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #2c2c2c;
+    margin-bottom: 6px;
+}
+
+.welcome-section p {
+    font-size: 13px;
+    color: #6b6b6b;
+}
+
+.success-msg {
+    padding: 12px 14px;
+    background-color: #eafaf1;
+    border: 1px solid #a9dfbf;
+    color: #1e8449;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+}
+
+.success-msg.show {
+    display: block;
+}
+
+.error-msg {
+    padding: 12px 14px;
+    background-color: #fdf0ee;
+    border: 1px solid #f0b8b0;
+    color: #c0392b;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+}
+
+.error-msg.show {
+    display: block;
+}

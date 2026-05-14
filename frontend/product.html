@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Товар — Korean Beauty</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/product.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <a href="index.html" class="logo">Korean <span>Beauty</span></a>
+        <nav>
+            <ul class="nav">
+                <li><a href="index.html">Каталог</a></li>
+            </ul>
+        </nav>
+        <div class="header-right">
+            <button class="header-icon-btn" onclick="goToAccount()" title="Личный кабинет">👤</button>
+            <button class="header-icon-btn" onclick="window.location.href='cart.html'" title="Корзина">
+                🛒
+                <span class="cart-badge" id="cartBadge" style="display:none">0</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<div class="product-page" id="productPage">
+    <p style="text-align:center; padding: 80px; color: #999;">Загружаем товар...</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:3000/api';
+
+function goToAccount() {
+    const user = localStorage.getItem('user');
+    if (user) {
+        window.location.href = 'account.html';
+    } else {
+        window.location.href = 'login.html';
+    }
+}
+
+function showToast(msg, isError) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className = 'toast show' + (isError ? ' error' : '');
+    setTimeout(() => { toast.className = 'toast'; }, 3000);
+}
+
+function updateCartBadge() {
+    const user = localStorage.getItem('user');
+    if (!user) return;
+
+    fetch(API + '/basket', { credentials: 'include' })
+        .then(r => r.json())
+        .then(data => {
+            if (Array.isArray(data) && data.length > 0) {
+                const badge = document.getElementById('cartBadge');
+                badge.textContent = data.length;
+                badge.style.display = 'flex';
+            }
+        })
+        .catch(() => {});
+}
+
+function getProductId() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('id');
+}
+
+function getStockStatus(stock) {
+    if (stock <= 0) return { dot: 'none', text: 'Нет в наличии' };
+    if (stock <= 5) return { dot: 'low', text: `Осталось ${stock} шт.` };
+    return { dot: '', text: 'В наличии' };
+}
+
+async function loadProduct() {
+    const id = getProductId();
+    if (!id) {
+        document.getElementById('productPage').innerHTML = '<p style="text-align:center;padding:80px;color:#999">Товар не найден</p>';
+        return;
+    }
+
+    try {
+        const response = await fetch(API + '/products/' + id);
+        if (!response.ok) {
+            throw new Error('Товар не найден');
+        }
+        const product = await response.json();
+
+        document.title = product.name + ' — Korean Beauty';
+
+        const stock = getStockStatus(product.stock);
+        const price = parseFloat(product.price).toLocaleString('ru-RU');
+
+        const imgHtml = product.image_url
+            ? `<img class="product-main-img" src="${product.image_url.startsWith('/uploads') ? 'http://localhost:3000' + product.image_url : product.image_url}" alt="${product.name}">`
+            : `<div class="product-img-placeholder">🌸</div>`;
+
+        document.getElementById('productPage').innerHTML = `
+            <div class="breadcrumb">
+                <a href="index.html">Главная</a>
+                <span class="breadcrumb-sep">›</span>
+                <a href="index.html">Каталог</a>
+                <span class="breadcrumb-sep">›</span>
+                <span>${product.name}</span>
+            </div>
+
+            <div class="product-detail">
+                <div class="product-img-wrap">
+                    ${imgHtml}
+                </div>
+
+                <div class="product-info">
+                    <div class="product-info-brand">${product.brand_name || 'Бренд'}</div>
+                    <h1 class="product-info-name">${product.name}</h1>
+
+                    <div class="product-info-price">${price} <span>₽</span></div>
+
+                    ${product.category ? `<div class="product-category-badge">${product.category}</div>` : ''}
+
+                    <div class="product-divider"></div>
+
+                    <p class="product-info-desc">${product.description || 'Описание отсутствует'}</p>
+
+                    <div class="product-stock">
+                        <span class="stock-dot ${stock.dot}"></span>
+                        ${stock.text}
+                    </div>
+
+                    <div class="add-to-cart-section">
+                        <div class="quantity-control">
+                            <button onclick="changeQty(-1)">−</button>
+                            <input type="number" id="qtyInput" value="1" min="1" max="${product.stock || 99}">
+                            <button onclick="changeQty(1)">+</button>
+                        </div>
+                        <button class="btn-add-to-cart" onclick="addToCart(${product.id})" ${product.stock <= 0 ? 'disabled' : ''}>
+                            ${product.stock <= 0 ? 'Нет в наличии' : 'Добавить в корзину'}
+                        </button>
+                    </div>
+
+                    ${product.brand_description ? `
+                    <div class="product-brand-info">
+                        <h4>О бренде ${product.brand_name}</h4>
+                        <p>${product.brand_description}</p>
+                    </div>` : ''}
+                </div>
+            </div>
+        `;
+
+    } catch (err) {
+        document.getElementById('productPage').innerHTML = '<p style="text-align:center;padding:80px;color:#999">Не удалось загрузить товар</p>';
+        console.log('Ошибка:', err);
+    }
+}
+
+function changeQty(delta) {
+    const input = document.getElementById('qtyInput');
+    if (!input) return;
+    let val = parseInt(input.value) + delta;
+    if (val < 1) val = 1;
+    input.value = val;
+}
+
+async function addToCart(productId) {
+    const user = localStorage.getItem('user');
+    if (!user) {
+        showToast('Войдите в аккаунт чтобы добавить в корзину', true);
+        setTimeout(() => { window.location.href = 'login.html'; }, 1500);
+        return;
+    }
+
+    try {
+        const response = await fetch(API + '/basket/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ product_id: productId })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            showToast('Товар добавлен в корзину!');
+            updateCartBadge();
+        } else {
+            showToast(data.error, true);
+        }
+    } catch (err) {
+        showToast('Ошибка при добавлении в корзину', true);
+    }
+}
+
+loadProduct();
+updateCartBadge();
+</script>
+
+</body>
+</html>
